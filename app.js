@@ -33,7 +33,9 @@
     lowMin: "ALL",
     lowMax: "ALL",
     highMin: "ALL",
-    highMax: "ALL"
+    highMax: "ALL",
+    colorsMin: "ALL",
+    colorsMax: "ALL"
   };
 
   const FILTER_IDS = [
@@ -57,7 +59,9 @@
     "low-min-filter",
     "low-max-filter",
     "high-min-filter",
-    "high-max-filter"
+    "high-max-filter",
+    "colors-min-filter",
+    "colors-max-filter"
   ];
 
   let allDrawsDesc = [];
@@ -203,7 +207,9 @@
       lowMin: document.getElementById("low-min-filter").value || "ALL",
       lowMax: document.getElementById("low-max-filter").value || "ALL",
       highMin: document.getElementById("high-min-filter").value || "ALL",
-      highMax: document.getElementById("high-max-filter").value || "ALL"
+      highMax: document.getElementById("high-max-filter").value || "ALL",
+      colorsMin: document.getElementById("colors-min-filter").value || "ALL",
+      colorsMax: document.getElementById("colors-max-filter").value || "ALL"
     };
   }
 
@@ -272,7 +278,8 @@
       { min: f.evenMin, max: f.evenMax, label: "P" },
       { min: f.oddMin, max: f.oddMax, label: "I" },
       { min: f.lowMin, max: f.lowMax, label: "1–25" },
-      { min: f.highMin, max: f.highMax, label: "26–50" }
+      { min: f.highMin, max: f.highMax, label: "26–50" },
+      { min: f.colorsMin, max: f.colorsMax, label: "Culori" }
     ];
 
     rangeSpecs.forEach(function (r) {
@@ -882,6 +889,8 @@
     setSelectIfAvailable(document.getElementById("low-max-filter"), saved.lowMax);
     setSelectIfAvailable(document.getElementById("high-min-filter"), saved.highMin);
     setSelectIfAvailable(document.getElementById("high-max-filter"), saved.highMax);
+    setSelectIfAvailable(document.getElementById("colors-min-filter"), saved.colorsMin);
+    setSelectIfAvailable(document.getElementById("colors-max-filter"), saved.colorsMax);
     saveCurrentFilters();
   }
 
@@ -1033,6 +1042,9 @@
       if (!matchesRange(ns.oddCount, f.oddMin, f.oddMax)) return false;
       if (!matchesRange(ns.lowHalfCount, f.lowMin, f.lowMax)) return false;
       if (!matchesRange(ns.highHalfCount, f.highMin, f.highMax)) return false;
+
+      const colorInfo = getMainColorsSummary(d.mainNumbers);
+      if (!matchesRange(colorInfo.count, f.colorsMin, f.colorsMax)) return false;
 
       return true;
     });
