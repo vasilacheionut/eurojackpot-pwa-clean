@@ -72,6 +72,14 @@
   let currentOnlineState = typeof navigator.onLine === "boolean" ? navigator.onLine : true;
   let pinchZoomEnabled = false;
 
+  function getSelectValue(id) {
+    const el = document.getElementById(id);
+    if (!el || el.value === undefined || el.value === null || el.value === "") {
+      return "ALL";
+    }
+    return String(el.value);
+  }
+
   function applyDrawsWordColor(isOnline) {
     currentOnlineState = Boolean(isOnline);
     const wordEl = document.getElementById("draws-word");
@@ -187,29 +195,29 @@
 
   function getCurrentFilterState() {
     return {
-      year: document.getElementById("year-filter").value || "ALL",
-      mainDiff: document.getElementById("main-diff-filter").value || "ALL",
-      digitDiff: document.getElementById("digit-diff-filter").value || "ALL",
-      euroDiff: document.getElementById("euro-diff-filter").value || "ALL",
-      edgeDiff: document.getElementById("edge-diff-filter").value || "ALL",
-      ppMin: document.getElementById("pp-min-filter").value || "ALL",
-      ppMax: document.getElementById("pp-max-filter").value || "ALL",
-      piMin: document.getElementById("pi-min-filter").value || "ALL",
-      piMax: document.getElementById("pi-max-filter").value || "ALL",
-      ipMin: document.getElementById("ip-min-filter").value || "ALL",
-      ipMax: document.getElementById("ip-max-filter").value || "ALL",
-      iiMin: document.getElementById("ii-min-filter").value || "ALL",
-      iiMax: document.getElementById("ii-max-filter").value || "ALL",
-      evenMin: document.getElementById("even-min-filter").value || "ALL",
-      evenMax: document.getElementById("even-max-filter").value || "ALL",
-      oddMin: document.getElementById("odd-min-filter").value || "ALL",
-      oddMax: document.getElementById("odd-max-filter").value || "ALL",
-      lowMin: document.getElementById("low-min-filter").value || "ALL",
-      lowMax: document.getElementById("low-max-filter").value || "ALL",
-      highMin: document.getElementById("high-min-filter").value || "ALL",
-      highMax: document.getElementById("high-max-filter").value || "ALL",
-      colorsMin: document.getElementById("colors-min-filter").value || "ALL",
-      colorsMax: document.getElementById("colors-max-filter").value || "ALL"
+      year: getSelectValue("year-filter"),
+      mainDiff: getSelectValue("main-diff-filter"),
+      digitDiff: getSelectValue("digit-diff-filter"),
+      euroDiff: getSelectValue("euro-diff-filter"),
+      edgeDiff: getSelectValue("edge-diff-filter"),
+      ppMin: getSelectValue("pp-min-filter"),
+      ppMax: getSelectValue("pp-max-filter"),
+      piMin: getSelectValue("pi-min-filter"),
+      piMax: getSelectValue("pi-max-filter"),
+      ipMin: getSelectValue("ip-min-filter"),
+      ipMax: getSelectValue("ip-max-filter"),
+      iiMin: getSelectValue("ii-min-filter"),
+      iiMax: getSelectValue("ii-max-filter"),
+      evenMin: getSelectValue("even-min-filter"),
+      evenMax: getSelectValue("even-max-filter"),
+      oddMin: getSelectValue("odd-min-filter"),
+      oddMax: getSelectValue("odd-max-filter"),
+      lowMin: getSelectValue("low-min-filter"),
+      lowMax: getSelectValue("low-max-filter"),
+      highMin: getSelectValue("high-min-filter"),
+      highMax: getSelectValue("high-max-filter"),
+      colorsMin: getSelectValue("colors-min-filter"),
+      colorsMax: getSelectValue("colors-max-filter")
     };
   }
 
@@ -310,10 +318,11 @@
 
   function setSelectIfAvailable(selectEl, targetValue) {
     if (!selectEl) return;
+    const normalized = String(targetValue);
     const exists = Array.from(selectEl.options).some(function (o) {
-      return o.value === targetValue;
+      return o.value === normalized;
     });
-    selectEl.value = exists ? targetValue : "ALL";
+    selectEl.value = exists ? normalized : "ALL";
   }
 
   function switchTab(tabName) {
@@ -785,6 +794,7 @@
 
   function populateYearFilter(draws) {
     const select = document.getElementById("year-filter");
+    if (!select) return;
     const yearsSet = new Set(draws.map((d) => d.year).filter((y) => y > 0));
     for (let y = 2026; y >= 2012; y--) {
       yearsSet.add(y);
@@ -831,29 +841,35 @@
     const sortedEuro = Array.from(euroSet).sort(function (a, b) { return a - b; });
     const sortedEdge = Array.from(edgeSet).sort(function (a, b) { return a - b; });
 
-    mainSelect.innerHTML = '<option value="ALL">Toate</option>';
-    sortedMain.forEach(function (val) {
-      const opt = document.createElement("option");
-      opt.value = String(val);
-      opt.textContent = "Dist. " + val;
-      mainSelect.appendChild(opt);
-    });
+    if (mainSelect) {
+      mainSelect.innerHTML = '<option value="ALL">Toate</option>';
+      sortedMain.forEach(function (val) {
+        const opt = document.createElement("option");
+        opt.value = String(val);
+        opt.textContent = "Dist. " + val;
+        mainSelect.appendChild(opt);
+      });
+    }
 
-    digitSelect.innerHTML = '<option value="ALL">Toate</option>';
-    sortedDigit.forEach(function (val) {
-      const opt = document.createElement("option");
-      opt.value = String(val);
-      opt.textContent = "Cifre " + val;
-      digitSelect.appendChild(opt);
-    });
+    if (digitSelect) {
+      digitSelect.innerHTML = '<option value="ALL">Toate</option>';
+      sortedDigit.forEach(function (val) {
+        const opt = document.createElement("option");
+        opt.value = String(val);
+        opt.textContent = "Cifre " + val;
+        digitSelect.appendChild(opt);
+      });
+    }
 
-    euroSelect.innerHTML = '<option value="ALL">Toate</option>';
-    sortedEuro.forEach(function (val) {
-      const opt = document.createElement("option");
-      opt.value = String(val);
-      opt.textContent = "Dist. " + val;
-      euroSelect.appendChild(opt);
-    });
+    if (euroSelect) {
+      euroSelect.innerHTML = '<option value="ALL">Toate</option>';
+      sortedEuro.forEach(function (val) {
+        const opt = document.createElement("option");
+        opt.value = String(val);
+        opt.textContent = "Dist. " + val;
+        euroSelect.appendChild(opt);
+      });
+    }
 
     if (edgeSelect) {
       edgeSelect.innerHTML = '<option value="ALL">Toate</option>';
@@ -1494,10 +1510,17 @@
     renderAboutSampleCard();
     updateFilterBadgeAndSummary();
 
-    document.getElementById("brand-reload-link").addEventListener("click", reloadPage);
-    document.getElementById("install-btn").addEventListener("click", triggerInstall);
-    document.getElementById("zoom-btn").addEventListener("click", togglePinchZoom);
-    document.getElementById("theme-btn").addEventListener("click", toggleTheme);
+    const brandLink = document.getElementById("brand-reload-link");
+    if (brandLink) brandLink.addEventListener("click", reloadPage);
+
+    const installBtn = document.getElementById("install-btn");
+    if (installBtn) installBtn.addEventListener("click", triggerInstall);
+
+    const zoomBtn = document.getElementById("zoom-btn");
+    if (zoomBtn) zoomBtn.addEventListener("click", togglePinchZoom);
+
+    const themeBtn = document.getElementById("theme-btn");
+    if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
 
     document.getElementById("tab-draws-btn").addEventListener("click", function () {
       switchTab("draws");
@@ -1515,26 +1538,53 @@
       switchTab("json");
     });
 
-    document.getElementById("open-filters-btn").addEventListener("click", openFiltersModal);
-    document.getElementById("close-filters-x").addEventListener("click", closeFiltersModal);
-    document.getElementById("modal-done-btn").addEventListener("click", closeFiltersModal);
-    document.getElementById("modal-reset-btn").addEventListener("click", resetDiffAndYearFilters);
-    document.getElementById("filters-modal").addEventListener("click", function (e) {
-      if (e.target === this) closeFiltersModal();
-    });
+    const openFiltersBtn = document.getElementById("open-filters-btn");
+    if (openFiltersBtn) openFiltersBtn.addEventListener("click", openFiltersModal);
+
+    const closeFiltersX = document.getElementById("close-filters-x");
+    if (closeFiltersX) closeFiltersX.addEventListener("click", closeFiltersModal);
+
+    const modalDoneBtn = document.getElementById("modal-done-btn");
+    if (modalDoneBtn) modalDoneBtn.addEventListener("click", closeFiltersModal);
+
+    const modalResetBtn = document.getElementById("modal-reset-btn");
+    if (modalResetBtn) modalResetBtn.addEventListener("click", resetDiffAndYearFilters);
+
+    const filtersModal = document.getElementById("filters-modal");
+    if (filtersModal) {
+      filtersModal.addEventListener("click", function (e) {
+        if (e.target === this) closeFiltersModal();
+      });
+    }
 
     FILTER_IDS.forEach(function (id) {
-      document.getElementById(id).addEventListener("change", handleFilterChange);
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("change", handleFilterChange);
+        el.addEventListener("input", handleFilterChange);
+      }
     });
-    document.getElementById("reset-filters-btn").addEventListener("click", resetDiffAndYearFilters);
 
-    document.getElementById("reload-btn").addEventListener("click", loadJsonFile);
-    document.getElementById("copy-btn").addEventListener("click", copyJson);
-    document.getElementById("clear-storage-btn").addEventListener("click", clearLocalStorageData);
+    const resetFiltersBtn = document.getElementById("reset-filters-btn");
+    if (resetFiltersBtn) resetFiltersBtn.addEventListener("click", resetDiffAndYearFilters);
 
-    document.getElementById("generate-btn").addEventListener("click", generateCombination);
-    document.getElementById("copy-gen-btn").addEventListener("click", copyGenResult);
-    document.getElementById("clear-history-btn").addEventListener("click", clearGenHistory);
+    const reloadBtn = document.getElementById("reload-btn");
+    if (reloadBtn) reloadBtn.addEventListener("click", loadJsonFile);
+
+    const copyBtn = document.getElementById("copy-btn");
+    if (copyBtn) copyBtn.addEventListener("click", copyJson);
+
+    const clearStorageBtn = document.getElementById("clear-storage-btn");
+    if (clearStorageBtn) clearStorageBtn.addEventListener("click", clearLocalStorageData);
+
+    const generateBtn = document.getElementById("generate-btn");
+    if (generateBtn) generateBtn.addEventListener("click", generateCombination);
+
+    const copyGenBtn = document.getElementById("copy-gen-btn");
+    if (copyGenBtn) copyGenBtn.addEventListener("click", copyGenResult);
+
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
+    if (clearHistoryBtn) clearHistoryBtn.addEventListener("click", clearGenHistory);
 
     initGenHistory();
     loadJsonFile();
